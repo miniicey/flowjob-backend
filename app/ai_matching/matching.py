@@ -21,8 +21,8 @@ The CODE handles only what is mechanically verifiable:
    cited under the wrong FIELD of the right entry moves to that entry's single matching field, else is
    rejected; nothing ever moves between entries). A failed citation is dropped; a demonstrated/partial status with no surviving citation becomes
    not_shown.
-5. Compute the percentage deterministically: shares Required 60 / Standard 25 / Preferred 15,
-   redistributed over non-empty categories; credit 100/50/0; round half up; minimum two distinct
+5. Compute the percentage deterministically: must-haves (Required and Standard, 60:25 when both exist)
+   carry 85 and Preferred 15 (must-haves alone carry 100); credit 100/50/0; round half up; minimum two distinct
    qualifications; preferred-only posts scored with a note; mandatory-credential warnings reported
    separately and never changing the score.
 
@@ -43,7 +43,7 @@ from pydantic import BaseModel, Field
 
 from app.services.ai_lenient import LenientModel
 
-MATCH_PROMPT_VERSION = 'exp-3'  # 3: common-sense coverage, eligibility checks unscored
+MATCH_PROMPT_VERSION = 'exp-4'  # 3: common sense, eligibility unscored; 4: preferred capped at 15 %, Git rule
 
 SYSTEM_PROMPT = (
     'You are a careful, professional career assistant. You read a job post and the CV of the person who '
@@ -116,7 +116,10 @@ SYSTEM_PROMPT = (
     'skill that is only listed with nothing showing its use for such a requirement; teaching or school '
     'activities offered for a business requirement. A plain tool or knowledge requirement with no level ("Git", '
     '"basic SQL", "Docker is a plus", "copywriting") is demonstrated by any real use or by the skills list: '
-    'never partial just because the CV lists it without describing its use.\n'
+    'never partial just because the CV lists it without describing its use. "Experience with X", "knowledge of X" '
+    'or "familiarity with X" WITHOUT a number of years, a seniority or a depth word (strong, solid, advanced, '
+    'deep, commercial, production) is such a plain requirement, and so is one that spells out X\'s routine parts: '
+    '"Experience with Git, including branches and pull requests" is DEMONSTRATED by a CV that lists Git or GitHub.\n'
     '- YEARS of experience: use the [..dates] lines and the [total_experience] line, which the application '
     'computed from the CV\'s own dates. Add up the roles that genuinely involve the skill. If that time meets the '
     'number asked, the requirement is demonstrated (cite the role\'s dates line); if it is clearly less (an '
@@ -401,6 +404,21 @@ def loosely_in_job(job_text: str, requirement: Requirement) -> bool:
 # --- deterministic scoring --------------------------------------------------------------------------
 
 SHARES = {'required': 60, 'standard': 25, 'preferred': 15}
+# Nice-to-haves never weigh more than this share of the score, whichever headings a post uses. Without it a post
+# whose must-haves all sat under a neutral heading ("Your profile:", read as standard) gave one missing "German is
+# a plus" 15 of 40 points, so a candidate meeting every real requirement scored 63.
+PREFERRED_SHARE = 15
+
+
+def _weighted(average: dict[str, Fraction]) -> tuple[Fraction, int]:
+    """Must-haves (required and standard, 60:25 when both exist) carry 85; preferred carries 15."""
+    musts = {c: SHARES[c] for c in ('required', 'standard') if c in average}
+    if not musts:
+        return (average['preferred'] * 100, 100) if 'preferred' in average else (Fraction(0), 0)
+    must = sum((average[c] * w for c, w in musts.items()), Fraction(0)) / sum(musts.values())
+    if 'preferred' not in average:
+        return must * 100, 100
+    return must * (100 - PREFERRED_SHARE) + average['preferred'] * PREFERRED_SHARE, 100
 CREDIT = {'demonstrated': Fraction(1), 'partial': Fraction(1, 2), 'not_shown': Fraction(0)}
 MIN_QUALIFICATIONS = 2
 NOT_SHOWN_TEXT = 'Not shown in your CV.'
@@ -485,17 +503,17 @@ def evaluate(analysis: MatchAnalysis, cv_content: dict[str, Any], job_text: str)
             'mandatoryCredential': r.mandatory_credential,
         })
 
-    numerator, denominator = Fraction(0), 0
     non_empty: list[str] = []
     counts: dict[str, dict[str, int]] = {}
-    for category, share in SHARES.items():
+    average: dict[str, Fraction] = {}
+    for category in SHARES:
         members = [r for r in requirements if r['category'] == category]
         counts[category] = {s: sum(1 for r in members if r['status'] == s) for s in CREDIT}
         counts[category]['count'] = len(members)
         if members:
             non_empty.append(category)
-            numerator += share * sum((CREDIT[r['status']] for r in members), Fraction(0)) / len(members)
-            denominator += share
+            average[category] = sum((CREDIT[r['status']] for r in members), Fraction(0)) / len(members)
+    numerator, denominator = _weighted(average)
 
     score: int | None = None
     reason: str | None = None

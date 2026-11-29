@@ -10,7 +10,7 @@ from fractions import Fraction
 import pytest
 
 from app.ai_matching.matching import (
-    MIN_QUALIFICATIONS, NOT_SHOWN_TEXT, SHARES, SYSTEM_PROMPT, Citation, ExcludedItem, MatchAnalysis,
+    MIN_QUALIFICATIONS, NOT_SHOWN_TEXT, PREFERRED_SHARE, SHARES, SYSTEM_PROMPT, Citation, ExcludedItem, MatchAnalysis,
     Requirement, build_input, evaluate, quote_in_job, render_cv, valid_citation, verdict_for,
 )
 
@@ -110,8 +110,8 @@ def good_model_response():
 def test_remoexperts_scenario_scores_the_approved_way():
     result = evaluate(good_model_response(), CV, JOB)
     # Required: 3 demonstrated + 1 partial + 1 not_shown of 5 -> 7/10. Preferred: 1 of 2 -> 1/2. Standard empty.
-    # 100 * (60*(7/10) + 15*(1/2)) / 75 = 66
-    assert result['score'] == 66 and result['verdict'] == 'Good fit'
+    # must-haves carry 85, preferred 15: 85*(7/10) + 15*(1/2) = 67
+    assert result['score'] == 67 and result['verdict'] == 'Good fit'
     assert result['qualificationCounts']['required'] == {'demonstrated': 3, 'partial': 1, 'not_shown': 1, 'count': 5}
     assert result['qualificationCounts']['standard']['count'] == 0
     assert result['diagnostics'] == {'citations_dropped': 0, 'statuses_downgraded': 0, 'duplicate_ids': 0,
@@ -155,7 +155,7 @@ def test_a_fabricated_quote_is_dropped_and_the_claim_earns_nothing():
     result = evaluate(analysis, CV, JOB)
     llm = next(r for r in result['requirements'] if r['id'] == 'r5')
     assert llm['status'] == 'not_shown' and llm['explanation'] == NOT_SHOWN_TEXT
-    assert result['score'] == 66  # identical to the honest answer
+    assert result['score'] == 67  # identical to the honest answer
     diag = result['diagnostics']
     assert (diag['citations_dropped'], diag['statuses_downgraded']) == (1, 1)
     assert diag['droppedCitations'] == [{'id': 'r5', 'path': 'experience.exp-1.bullets.0',
@@ -226,7 +226,7 @@ def counts_analysis(**categories):
     (dict(required='DDD', standard='DD', preferred='D'), 100),
     (dict(required='NN', standard='NN', preferred='N'), 0),
     (dict(required='DDDN'), 75),                       # lone category gets the whole weight
-    (dict(required='DD', preferred='N'), 80),          # 60/15 redistribute over 75
+    (dict(required='DD', preferred='N'), 85),          # must-haves 85, preferred 15
     (dict(required='DPN', standard='D'), 65),          # 1100/17 rounded
     (dict(required='D', standard='DN', preferred='N'), 73),  # 72.5 rounds half UP
     (dict(required='N', standard='DN', preferred='N'), 13),  # 12.5 rounds half UP
@@ -265,7 +265,7 @@ def test_mandatory_credential_warnings_are_separate_and_never_change_the_score()
                               source_quote='Hands-on experience evaluating LLM outputs or RLHF workflows',
                               mandatory_credential=True)
     flagged, plain = evaluate(mutate(flag), CV, JOB), evaluate(good_model_response(), CV, JOB)
-    assert flagged['score'] == plain['score'] == 66
+    assert flagged['score'] == plain['score'] == 67
     (warning,) = flagged['eligibilityWarnings']
     assert warning['message'] == 'Not evidenced in your CV. Please verify.'
     assert plain['eligibilityWarnings'] == []
@@ -279,6 +279,7 @@ def test_fit_labels(score, label):
 
 def test_constants_are_the_approved_ones():
     assert SHARES == {'required': 60, 'standard': 25, 'preferred': 15} and MIN_QUALIFICATIONS == 2
+    assert PREFERRED_SHARE == 15
 
 
 # --- prompt, rendering, purity ------------------------------------------------------------------------------
@@ -323,7 +324,7 @@ def test_backstop_a_working_condition_scored_by_the_model_is_excluded_not_scored
     assert all(r['id'] != 'bad' for r in result['requirements'])
     assert result['rejected'] == [{'id': 'bad', 'requirement': 'Comfortable working remotely', 'reason': 'working_condition',
                                    'quote': 'Comfortable working remotely with a distributed team'}]
-    assert result['score'] == 66  # unchanged
+    assert result['score'] == 67  # unchanged
     assert result['diagnostics']['rejected_working_condition'] == 1
 
 
@@ -334,7 +335,7 @@ def test_backstop_a_working_condition_scored_by_the_model_is_excluded_not_scored
 def test_backstop_catches_other_arrangement_and_authorization_wordings(text, quote):
     analysis = mutate(lambda a: a.requirements.append(R('bad', text, 'required', 'not_shown', source_quote=quote)))
     result = evaluate(analysis, CV, JOB)
-    assert all(r['id'] != 'bad' for r in result['requirements']) and result['score'] == 66
+    assert all(r['id'] != 'bad' for r in result['requirements']) and result['score'] == 67
 
 
 def test_backstop_leaves_professional_skills_alone_even_when_they_sound_similar():
@@ -354,7 +355,7 @@ def test_an_invented_requirement_is_rejected_because_its_quote_is_not_in_the_pos
     assert all(r['id'] != 'inv' for r in result['requirements'])
     assert result['rejected'] == [{'id': 'inv', 'requirement': 'Kubernetes', 'reason': 'quote_not_in_job',
                                    'quote': 'Experience with Kubernetes clusters'}]
-    assert result['score'] == 66 and result['diagnostics']['rejected_no_job_quote'] == 1
+    assert result['score'] == 67 and result['diagnostics']['rejected_no_job_quote'] == 1
 
 
 def test_job_quotes_fold_case_and_whitespace_but_not_paraphrase():
@@ -362,7 +363,7 @@ def test_job_quotes_fold_case_and_whitespace_but_not_paraphrase():
         'r2', 'Written documentation skills', 'required', 'demonstrated',
         [Citation(path='experience.exp-1.bullets.1', quote='Wrote and updated a shared documentation page')],
         source_quote='STRONG   written documentation skills')))
-    assert evaluate(ok, CV, JOB)['score'] == 66
+    assert evaluate(ok, CV, JOB)['score'] == 67
     paraphrased = mutate(lambda a: a.requirements.__setitem__(1, R(
         'r2', 'Written documentation skills', 'required', 'demonstrated',
         [Citation(path='experience.exp-1.bullets.1', quote='Wrote and updated a shared documentation page')],
@@ -389,7 +390,7 @@ def test_limit_an_authentic_but_irrelevant_quote_is_accepted():
         source_quote='Hands-on experience evaluating LLM outputs or RLHF workflows')))
     result = evaluate(analysis, CV, JOB)
     assert next(r for r in result['requirements'] if r['id'] == 'r5')['status'] == 'demonstrated'
-    assert result['score'] == 82 != 66  # the irrelevant evidence inflates the score (required avg rises to 9/10)
+    assert result['score'] == 84 != 67  # the irrelevant evidence inflates the score (required avg rises to 9/10)
 
 
 # --- wrong-field citations (same entry only) ---------------------------------------------------------------
@@ -432,7 +433,7 @@ def test_a_corrected_citation_is_scored_stored_under_its_real_path_and_counted()
     dash = next(r for r in result['requirements'] if r['id'] == 'r7')
     assert dash['status'] == 'demonstrated' and dash['evidence'][0]['path'] == 'projects.proj-1.description'
     assert result['diagnostics']['citations_path_corrected'] == 1 and result['diagnostics']['citations_dropped'] == 0
-    assert result['score'] == 66
+    assert result['score'] == 67
 
 
 # --- the summary is built from verified statuses, in the second person ------------------------------------
@@ -504,7 +505,7 @@ def test_a_heading_prefixed_quote_is_scored_and_a_rejection_explains_itself():
         [Citation(path='projects.proj-1.description', quote='Built a Power BI dashboard')],
         source_quote=f'Nice to Have: {POWER_BI_LINE}')))
     result = evaluate(ok, CV, JOB)
-    assert result['score'] == 66 and result['rejected'] == []
+    assert result['score'] == 67 and result['rejected'] == []
     bad = mutate(lambda a: a.requirements.__setitem__(6, R(
         'r7', 'Dashboards in Power BI', 'preferred', 'demonstrated',
         [Citation(path='projects.proj-1.description', quote='Built a Power BI dashboard')],
@@ -512,7 +513,7 @@ def test_a_heading_prefixed_quote_is_scored_and_a_rejection_explains_itself():
     # A sloppy copy of a line that IS in the post no longer deletes the requirement from the report: it is scored
     # and counted. (Measured: a smaller model lost four real requirements of one post this way.)
     out = evaluate(bad, CV, JOB)
-    assert out['rejected'] == [] and out['score'] == 66 and out['diagnostics']['job_quotes_accepted_loosely'] == 1
+    assert out['rejected'] == [] and out['score'] == 67 and out['diagnostics']['job_quotes_accepted_loosely'] == 1
     # A requirement the post never mentions is still refused, however plausible it sounds.
     bad = mutate(lambda a: a.requirements.__setitem__(6, R(
         'r7', 'Dashboards in Tableau', 'preferred', 'demonstrated',
@@ -570,7 +571,7 @@ def test_a_role_dates_line_is_citable_evidence_for_a_years_requirement():
     assert result['score'] == 100 and result['diagnostics']['citations_dropped'] == 0
 
 
-# --- common sense and eligibility (MATCH_PROMPT_VERSION exp-3) ------------------------------------------------
+# --- common sense and eligibility (MATCH_PROMPT_VERSION exp-3/4) ------------------------------------------------
 
 ELIG_JOB = ('Requirements\n- Active student status at a Polish university\n- You live in Wrocław or nearby\n'
             '- Must be based in Poland\n- Ability to work shifts, including nights\n'
@@ -625,5 +626,15 @@ def test_prompt_asks_for_recruiter_common_sense_without_dropping_the_level_rules
     for phrase in ('COMMON SENSE', 'Git covers commits, branches, pull/merge', 'A requirement for a CATEGORY',
                    'Partial is for a REAL gap', 'never partial just because the CV lists it',
                    'Conditions on WHO may apply', 'must NOT also appear in requirements',
-                   'a listed skill is not advanced proficiency or years of experience'):
+                   'a listed skill is not advanced proficiency or years of experience',
+                   'is DEMONSTRATED by a CV that lists Git or GitHub'):
         assert phrase in SYSTEM_PROMPT, phrase
+
+
+def test_one_missing_nice_to_have_never_sinks_a_candidate_who_meets_every_must_have():
+    """A post with only a neutral heading ("Your profile:") yields standard items; preferred stays at 15 %."""
+    reqs = [R(f's{i}', f'Skill number {i}', 'standard', 'demonstrated', evidence=[Citation(path='skills', quote='SQL')])
+            for i in range(5)] + [R('p', 'German is a plus', 'preferred', 'not_shown')]
+    job = '\n'.join(f'- Skill number {i}' for i in range(5)) + '\n- German is a plus\n'
+    result = evaluate(MatchAnalysis(enough_info=True, requirements=reqs), CV, job)
+    assert result['score'] == 85
