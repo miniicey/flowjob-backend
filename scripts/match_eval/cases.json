@@ -1,0 +1,1456 @@
+[
+ {
+  "id": "01-cs-git-eligibility",
+  "field": "Software",
+  "note": "The tester complaint: Git/GitHub listed, post asks for branches and PRs. Not in Poland.",
+  "jobTitle": "Junior Frontend Developer (Internship)",
+  "company": "Kodera",
+  "jobDescription": "Kodera is a Wrocław software house building e-commerce platforms.\n\nRequirements:\n- Active student status at a Polish university (required for a civil-law contract)\n- You live in Wrocław or nearby, as we work from the office 3 days a week\n- Studying Computer Science or a related field\n- Good knowledge of JavaScript and React\n- Experience with Git, including branches and pull requests\n- Basic understanding of REST APIs\n- English at B2 level\n\nNice to have:\n- TypeScript\n- Experience with unit testing (Jest)",
+  "cv": {
+   "fullName": "Omar Haddad",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "Berlin, Germany",
+   "links": [],
+   "summary": "Computer science student who builds web apps with React and Node.js.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "Web Developer (part-time)",
+     "company": "Studio Nordlicht",
+     "location": "Berlin, Germany",
+     "start": "2025-03",
+     "end": "",
+     "bullets": [
+      "Built React features for client websites",
+      "Integrated REST APIs for a booking system"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "BSc Computer Science",
+     "school": "Technische Universität Berlin",
+     "start": "2023-10",
+     "end": "2027-03",
+     "note": ""
+    }
+   ],
+   "projects": [
+    {
+     "id": "p1",
+     "name": "Recipe Finder",
+     "tech": "React, TypeScript, Express",
+     "description": "Single-page app that searches recipes through a public REST API; deployed on Vercel."
+    }
+   ],
+   "skills": [
+    "JavaScript",
+    "TypeScript",
+    "React",
+    "Node.js",
+    "Git",
+    "GitHub",
+    "HTML",
+    "CSS"
+   ],
+   "languages": "English (C1), German (B2), Arabic (native)"
+  },
+  "expect": [
+   {
+    "find": [
+     "git"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "react"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "rest"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "computer science"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "english"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "typescript"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "jest"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "polish university"
+    ],
+    "ok": [
+     "eligibility"
+    ]
+   },
+   {
+    "find": [
+     "wrocław"
+    ],
+    "ok": [
+     "eligibility",
+     "unscored"
+    ]
+   }
+  ],
+  "score": [
+   75,
+   100
+  ]
+ },
+ {
+  "id": "02-marketing",
+  "field": "Marketing",
+  "jobTitle": "Marketing Assistant",
+  "company": "Bloom Cosmetics",
+  "jobDescription": "Bloom Cosmetics is looking for a Marketing Assistant to support our social media team in Kraków.\n\nWhat we expect:\n- Experience running social media accounts (Instagram, TikTok)\n- Content creation skills using Canva or the Adobe suite\n- Familiarity with Meta Ads Manager\n- Basic knowledge of Google Analytics\n- Fluent Polish and English\n- Creativity and a positive attitude\n\nNice to have: experience with influencer campaigns, copywriting.",
+  "cv": {
+   "fullName": "Zofia Kamińska",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "",
+   "links": [],
+   "summary": "Marketing graduate who grew a student brand's social channels.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "Social Media Intern",
+     "company": "Kawa Lab (coffee chain)",
+     "location": "",
+     "start": "2024-07",
+     "end": "2025-01",
+     "bullets": [
+      "Planned and published daily Instagram and TikTok content for 12 cafés",
+      "Designed posts and stories in Canva",
+      "Ran paid campaigns in Meta Business Suite with a 2,000 PLN monthly budget",
+      "Reported weekly traffic from Google Analytics 4"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "BA Marketing and Management",
+     "school": "Cracow University of Economics",
+     "start": "2021-10",
+     "end": "2024-06",
+     "note": ""
+    }
+   ],
+   "projects": [],
+   "skills": [
+    "Canva",
+    "Meta Business Suite",
+    "Google Analytics 4",
+    "Copywriting",
+    "Instagram",
+    "TikTok"
+   ],
+   "languages": "Polish (native), English (C1)"
+  },
+  "expect": [
+   {
+    "find": [
+     "social media"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "canva"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "meta ads"
+    ],
+    "ok": [
+     "demonstrated",
+     "partial"
+    ]
+   },
+   {
+    "find": [
+     "google analytics"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "polish"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "influencer"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "copywriting"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "creativ"
+    ],
+    "ok": [
+     "unscored"
+    ]
+   }
+  ],
+  "score": [
+   75,
+   100
+  ]
+ },
+ {
+  "id": "03-accounting",
+  "field": "Finance",
+  "jobTitle": "Junior Accountant",
+  "company": "Northbridge Shared Services",
+  "jobDescription": "Join our Record-to-Report team in Łódź.\n\nRequirements:\n- Degree in accounting, finance or economics\n- At least 1 year of experience in accounting or audit\n- Advanced Excel skills (pivot tables, VLOOKUP)\n- Knowledge of Polish accounting standards\n- ACCA, CIMA or willingness to pursue a qualification\n\nNice to have:\n- Experience with SAP\n- German language",
+  "cv": {
+   "fullName": "Piotr Zieliński",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "",
+   "links": [],
+   "summary": "Finance graduate with audit internship experience.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "Audit Intern",
+     "company": "KPMG Poland",
+     "location": "",
+     "start": "2024-09",
+     "end": "2025-03",
+     "bullets": [
+      "Tested revenue and fixed asset balances for manufacturing clients",
+      "Prepared reconciliations and audit working papers in Excel using pivot tables and VLOOKUP",
+      "Posted test entries in SAP FI during system walkthroughs"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "MSc Finance and Accounting",
+     "school": "University of Łódź",
+     "start": "2022-10",
+     "end": "2024-07",
+     "note": "Thesis on IFRS 16 lease accounting"
+    }
+   ],
+   "projects": [],
+   "skills": [
+    "Excel",
+    "SAP FI",
+    "IFRS",
+    "Financial reporting"
+   ],
+   "languages": "Polish (native), English (C1)"
+  },
+  "expect": [
+   {
+    "find": [
+     "degree"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "year"
+    ],
+    "ok": [
+     "partial"
+    ]
+   },
+   {
+    "find": [
+     "excel"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "polish accounting"
+    ],
+    "ok": [
+     "partial",
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "acca"
+    ],
+    "ok": [
+     "demonstrated",
+     "partial",
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "sap"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "german"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   }
+  ],
+  "score": [
+   55,
+   85
+  ]
+ },
+ {
+  "id": "04-nursing",
+  "field": "Healthcare",
+  "jobTitle": "Registered Nurse - Surgical Ward",
+  "company": "Szpital Św. Łukasza",
+  "jobDescription": "We are hiring a Registered Nurse for our general surgery ward.\n\nRequirements:\n- Valid licence to practise as a nurse in Poland (mandatory)\n- Experience working on a hospital ward\n- BLS or ACLS certification\n- Knowledge of electronic medical documentation\n- Ability to work shifts, including nights\n\nPreferred:\n- ICU experience",
+  "cv": {
+   "fullName": "Anna Wójcik",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "",
+   "links": [],
+   "summary": "Registered nurse with two years on a surgical ward.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "Staff Nurse, General Surgery",
+     "company": "Uniwersytecki Szpital Kliniczny, Wrocław",
+     "location": "",
+     "start": "2023-09",
+     "end": "",
+     "bullets": [
+      "Cared for up to 12 post-operative patients per shift",
+      "Administered IV therapy and managed wound care",
+      "Kept patient records in the hospital's electronic medical record system (AMMS)"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "BSc Nursing",
+     "school": "Wroclaw Medical University",
+     "start": "2020-10",
+     "end": "2023-07",
+     "note": "Licence to practise as a nurse (Prawo wykonywania zawodu), 2023"
+    }
+   ],
+   "projects": [],
+   "skills": [
+    "IV therapy",
+    "Wound care",
+    "Basic Life Support (BLS) certified",
+    "Electronic medical records"
+   ],
+   "languages": "Polish (native), English (B2)"
+  },
+  "expect": [
+   {
+    "find": [
+     "licen"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "ward"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "bls"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "documentation"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "shift"
+    ],
+    "ok": [
+     "unscored"
+    ]
+   },
+   {
+    "find": [
+     "icu"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   }
+  ],
+  "score": [
+   80,
+   100
+  ]
+ },
+ {
+  "id": "05-mech-eng",
+  "field": "Engineering",
+  "jobTitle": "Junior Mechanical Design Engineer",
+  "company": "Volta Drives",
+  "jobDescription": "Volta Drives designs electric drivetrains for buses.\n\nYour profile:\n- Degree in Mechanical Engineering or similar\n- Proficiency in 3D CAD (SolidWorks, CATIA or Inventor)\n- Knowledge of technical drawing and GD&T\n- Experience with FEA\n- Understanding of manufacturing processes (machining, sheet metal)\n- German is a plus",
+  "cv": {
+   "fullName": "Kacper Lewandowski",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "",
+   "links": [],
+   "summary": "Mechanical engineer from a Formula Student team.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "Suspension Lead",
+     "company": "PWR Racing Team (Formula Student)",
+     "location": "",
+     "start": "2022-10",
+     "end": "2024-06",
+     "bullets": [
+      "Designed suspension uprights and wishbones in SolidWorks",
+      "Ran static strength analyses in ANSYS",
+      "Prepared 2D manufacturing drawings with GD&T for CNC machining and laser-cut sheet parts"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "MSc Mechanical Engineering",
+     "school": "Wrocław University of Science and Technology",
+     "start": "2022-10",
+     "end": "2024-07",
+     "note": ""
+    }
+   ],
+   "projects": [],
+   "skills": [
+    "SolidWorks",
+    "AutoCAD",
+    "ANSYS",
+    "GD&T",
+    "MATLAB"
+   ],
+   "languages": "Polish (native), English (C1)"
+  },
+  "expect": [
+   {
+    "find": [
+     "degree"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "cad"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "gd&t"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "fea"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "manufactur"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "german"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   }
+  ],
+  "score": [
+   85,
+   100
+  ]
+ },
+ {
+  "id": "06-hr",
+  "field": "HR",
+  "jobTitle": "HR & Recruitment Assistant",
+  "company": "Peoplefirst",
+  "jobDescription": "We are looking for an HR & Recruitment Assistant (Warsaw, hybrid).\n\nRequirements:\n- Experience in recruitment (screening CVs, scheduling interviews)\n- Experience with an ATS\n- Very good MS Office skills, especially Excel\n- Basic knowledge of Polish labour law\n- Excellent communication skills\n- Fluent Polish and English (B2+)",
+  "cv": {
+   "fullName": "Julia Mazur",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "",
+   "links": [],
+   "summary": "Psychology graduate with recruitment agency experience.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "Recruitment Intern",
+     "company": "TalentBridge Agency",
+     "location": "",
+     "start": "2024-10",
+     "end": "2025-04",
+     "bullets": [
+      "Screened 40+ CVs a week for IT and finance roles",
+      "Scheduled interviews and kept candidates updated in Greenhouse",
+      "Maintained candidate pipeline reports in Excel"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "BA Psychology",
+     "school": "SWPS University, Warsaw",
+     "start": "2021-10",
+     "end": "2024-07",
+     "note": ""
+    }
+   ],
+   "projects": [],
+   "skills": [
+    "Greenhouse",
+    "MS Office",
+    "Candidate sourcing",
+    "LinkedIn Recruiter"
+   ],
+   "languages": "Polish (native), English (C1)"
+  },
+  "expect": [
+   {
+    "find": [
+     "recruitment"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "ats"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "office"
+    ],
+    "ok": [
+     "demonstrated",
+     "partial"
+    ]
+   },
+   {
+    "find": [
+     "labour law"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "communication"
+    ],
+    "ok": [
+     "unscored"
+    ]
+   },
+   {
+    "find": [
+     "english"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   }
+  ],
+  "score": [
+   70,
+   95
+  ]
+ },
+ {
+  "id": "07-graphic-design",
+  "field": "Design",
+  "jobTitle": "Junior Graphic Designer",
+  "company": "Paper Moon Studio",
+  "jobDescription": "Paper Moon is a branding studio. We need a Junior Graphic Designer.\n\nMust have:\n- Adobe Creative Suite\n- A portfolio of your work\n- Experience preparing files for print\n- Understanding of typography and layout\n\nBonus:\n- Motion design in After Effects",
+  "cv": {
+   "fullName": "Maja Dąbrowska",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "",
+   "links": [],
+   "summary": "Graphic designer focused on brand identities and print.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "Freelance Graphic Designer",
+     "company": "Self-employed",
+     "location": "",
+     "start": "2023-01",
+     "end": "",
+     "bullets": [
+      "Designed brand identities (logos, colours, type systems) for 9 local businesses",
+      "Prepared print-ready posters, flyers and packaging in InDesign and Illustrator with CMYK and bleed"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "BA Graphic Design",
+     "school": "Academy of Fine Arts in Gdańsk",
+     "start": "2019-10",
+     "end": "2023-06",
+     "note": ""
+    }
+   ],
+   "projects": [],
+   "skills": [
+    "Illustrator",
+    "Photoshop",
+    "InDesign",
+    "Figma",
+    "Typography"
+   ],
+   "languages": "Polish (native), English (B2)"
+  },
+  "expect": [
+   {
+    "find": [
+     "adobe"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "portfolio"
+    ],
+    "ok": [
+     "demonstrated",
+     "partial",
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "print"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "typograph"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "after effects"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   }
+  ],
+  "score": [
+   75,
+   100
+  ]
+ },
+ {
+  "id": "08-law",
+  "field": "Law",
+  "jobTitle": "Legal Intern",
+  "company": "Kowalski & Partners",
+  "jobDescription": "Our corporate law team in Wrocław is looking for a Legal Intern.\n\nRequirements:\n- 4th or 5th year law student or recent graduate\n- Experience with legal research using LEX or Legalis\n- Very good legal English\n- Experience drafting contracts or legal memos\n\nNice to have:\n- Trainee attorney (aplikant) status",
+  "cv": {
+   "fullName": "Michał Nowicki",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "",
+   "links": [],
+   "summary": "Fourth-year law student interested in corporate law.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "Legal Intern",
+     "company": "Baker Lewis, Wrocław office",
+     "location": "",
+     "start": "2025-02",
+     "end": "2025-08",
+     "bullets": [
+      "Drafted NDAs and service agreements under supervision",
+      "Researched case law in LEX and prepared research memos for partners"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "Master of Laws (5-year programme), 4th year",
+     "school": "University of Wrocław",
+     "start": "2022-10",
+     "end": "2027-06",
+     "note": ""
+    }
+   ],
+   "projects": [],
+   "skills": [
+    "Legal research",
+    "LEX",
+    "Legalis",
+    "Contract drafting"
+   ],
+   "languages": "Polish (native), English (C1, TOLES Higher)"
+  },
+  "expect": [
+   {
+    "find": [
+     "student"
+    ],
+    "ok": [
+     "demonstrated",
+     "eligibility"
+    ]
+   },
+   {
+    "find": [
+     "research"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "legal english"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "draft"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "aplikant"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   }
+  ],
+  "score": [
+   85,
+   100
+  ]
+ },
+ {
+  "id": "09-logistics",
+  "field": "Logistics",
+  "jobTitle": "Logistics Coordinator",
+  "company": "TransEuro",
+  "jobDescription": "TransEuro is hiring a Logistics Coordinator in Poznań.\n\nRequirements:\n- At least 1 year of experience in logistics or warehousing\n- Experience with WMS or ERP systems\n- Good Excel skills\n- Driving licence category B\n\nNice to have:\n- SAP MM\n- Forklift licence",
+  "cv": {
+   "fullName": "Tomasz Kowal",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "",
+   "links": [],
+   "summary": "Warehouse shift lead moving into logistics coordination.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "Warehouse Shift Lead",
+     "company": "DHL Supply Chain, Poznań",
+     "location": "",
+     "start": "2023-05",
+     "end": "",
+     "bullets": [
+      "Led a team of 14 pickers and packers on the evening shift",
+      "Managed stock moves and cycle counts in Manhattan WMS",
+      "Built daily productivity reports in Excel"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "BSc Logistics",
+     "school": "Poznań University of Economics and Business",
+     "start": "2019-10",
+     "end": "2023-02",
+     "note": ""
+    }
+   ],
+   "projects": [],
+   "skills": [
+    "Manhattan WMS",
+    "Excel",
+    "Forklift licence (UDT)",
+    "Inventory control"
+   ],
+   "languages": "Polish (native), English (B1)"
+  },
+  "expect": [
+   {
+    "find": [
+     "year"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "wms"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "excel"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "driving"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "sap"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "forklift"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   }
+  ],
+  "score": [
+   60,
+   90
+  ]
+ },
+ {
+  "id": "10-teacher",
+  "field": "Education",
+  "jobTitle": "English Teacher",
+  "company": "Lingua House",
+  "jobDescription": "Lingua House language school (Gdynia) is looking for an English Teacher.\n\nRequirements:\n- CELTA, TEFL or equivalent teaching certificate\n- English at C2 level or native\n- Experience teaching children and teenagers\n- Experience teaching exam preparation (Cambridge B2 First or similar) is a plus",
+  "cv": {
+   "fullName": "Emily Carter",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "",
+   "links": [],
+   "summary": "CELTA-qualified English teacher with two years in language schools.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "English Teacher",
+     "company": "Speak Up School, Valencia",
+     "location": "",
+     "start": "2023-09",
+     "end": "2025-06",
+     "bullets": [
+      "Taught general English to groups of 8-14 year olds and adults",
+      "Prepared teenagers for the Cambridge B2 First exam"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "BA English Literature",
+     "school": "University of Leeds",
+     "start": "2019-09",
+     "end": "2022-06",
+     "note": ""
+    },
+    {
+     "id": "ed2",
+     "degree": "CELTA",
+     "school": "International House Barcelona",
+     "start": "2023-07",
+     "end": "2023-08",
+     "note": ""
+    }
+   ],
+   "projects": [],
+   "skills": [
+    "Lesson planning",
+    "Classroom management",
+    "Exam preparation"
+   ],
+   "languages": "English (native), Spanish (B1)"
+  },
+  "expect": [
+   {
+    "find": [
+     "celta"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "c2"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "children"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "exam"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   }
+  ],
+  "score": [
+   90,
+   100
+  ]
+ },
+ {
+  "id": "11-data-analyst",
+  "field": "Data",
+  "jobTitle": "Junior Data Analyst",
+  "company": "Shoply",
+  "jobDescription": "Shoply (e-commerce) is hiring a Junior Data Analyst.\n\nRequirements:\n- Strong SQL (joins, aggregations, window functions)\n- Power BI or Tableau\n- Python for data analysis (pandas)\n- Knowledge of statistics\n\nNice to have:\n- A/B testing experience\n- dbt",
+  "cv": {
+   "fullName": "Aleksandra Nowak",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "",
+   "links": [],
+   "summary": "Econometrics graduate who builds sales dashboards.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "Data Analyst Intern",
+     "company": "Allegro",
+     "location": "",
+     "start": "2024-07",
+     "end": "2025-01",
+     "bullets": [
+      "Wrote SQL queries with joins and window functions to build monthly sales reports",
+      "Built Power BI dashboards used by the category team",
+      "Cleaned order data in Python (pandas)"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "BSc Econometrics",
+     "school": "University of Warsaw",
+     "start": "2021-10",
+     "end": "2024-07",
+     "note": "Courses: statistics, regression, time series"
+    }
+   ],
+   "projects": [],
+   "skills": [
+    "SQL",
+    "Power BI",
+    "Python",
+    "pandas",
+    "Statistics"
+   ],
+   "languages": "Polish (native), English (C1)"
+  },
+  "expect": [
+   {
+    "find": [
+     "sql"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "power bi"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "python"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "statistic"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "a/b"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "dbt"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   }
+  ],
+  "score": [
+   80,
+   100
+  ]
+ },
+ {
+  "id": "12-unrelated",
+  "field": "Mismatch",
+  "note": "Barista CV for a backend Java job: must stay low, nothing invented.",
+  "jobTitle": "Backend Java Developer",
+  "company": "FinCore",
+  "jobDescription": "FinCore builds payment systems.\n\nRequirements:\n- 2+ years of commercial experience with Java and Spring Boot\n- Experience with PostgreSQL\n- Knowledge of Docker and Kubernetes\n- Experience with microservices\n- English B2",
+  "cv": {
+   "fullName": "Kuba Wiśniewski",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "",
+   "links": [],
+   "summary": "Barista and shift supervisor who loves customer service.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "Shift Supervisor",
+     "company": "Starbucks, Wrocław",
+     "location": "",
+     "start": "2022-03",
+     "end": "",
+     "bullets": [
+      "Supervised a team of 6 baristas",
+      "Handled cash reconciliation and stock orders"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "High school diploma",
+     "school": "XIV LO Wrocław",
+     "start": "2018-09",
+     "end": "2022-05",
+     "note": ""
+    }
+   ],
+   "projects": [],
+   "skills": [
+    "Customer service",
+    "Team leadership",
+    "Cash handling"
+   ],
+   "languages": "Polish (native), English (B2)"
+  },
+  "expect": [
+   {
+    "find": [
+     "java"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "postgres"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "docker"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "microservice"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "english"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   }
+  ],
+  "score": [
+   0,
+   25
+  ]
+ },
+ {
+  "id": "13-level-trap",
+  "field": "Software",
+  "note": "Student with K8s only in a uni project for a senior post: must not inflate.",
+  "jobTitle": "Senior DevOps Engineer",
+  "company": "CloudNest",
+  "jobDescription": "Requirements:\n- 5+ years of experience in DevOps or SRE roles\n- Deep, production experience with Kubernetes\n- Infrastructure as code with Terraform\n- Strong Linux administration skills\n- CI/CD pipelines (GitLab CI or GitHub Actions)",
+  "cv": {
+   "fullName": "Igor Pawlak",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "",
+   "links": [],
+   "summary": "Computer science student interested in cloud infrastructure.",
+   "experience": [],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "BSc Computer Science",
+     "school": "AGH University of Krakow",
+     "start": "2022-10",
+     "end": "2026-02",
+     "note": ""
+    }
+   ],
+   "projects": [
+    {
+     "id": "p1",
+     "name": "Campus Cluster",
+     "tech": "Kubernetes, Docker, GitHub Actions",
+     "description": "University project: deployed a three-service app to a small Kubernetes cluster with a GitHub Actions pipeline."
+    }
+   ],
+   "skills": [
+    "Docker",
+    "Kubernetes",
+    "Linux",
+    "GitHub Actions",
+    "Python"
+   ],
+   "languages": "Polish (native), English (B2)"
+  },
+  "expect": [
+   {
+    "find": [
+     "5+"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "kubernetes"
+    ],
+    "ok": [
+     "partial"
+    ]
+   },
+   {
+    "find": [
+     "terraform"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "linux"
+    ],
+    "ok": [
+     "partial"
+    ]
+   },
+   {
+    "find": [
+     "ci/cd"
+    ],
+    "ok": [
+     "demonstrated",
+     "partial"
+    ]
+   }
+  ],
+  "score": [
+   15,
+   45
+  ]
+ },
+ {
+  "id": "14-customer-success",
+  "field": "Sales",
+  "jobTitle": "Customer Success Associate",
+  "company": "Helpdeskly",
+  "jobDescription": "We are hiring a Customer Success Associate (remote within Poland).\n\nRequirements:\n- At least 1 year in a customer-facing role\n- Experience with a CRM (Salesforce, HubSpot or similar)\n- Excellent communication skills\n- Fluent English; German B2 is a strong plus\n- Must be based in Poland",
+  "cv": {
+   "fullName": "Natalia Krawczyk",
+   "email": "test.person@example.com",
+   "phone": "",
+   "location": "Gdańsk, Poland",
+   "links": [],
+   "summary": "Customer-facing professional with retail and SaaS internship experience.",
+   "experience": [
+    {
+     "id": "e1",
+     "title": "Sales Associate",
+     "company": "Zara, Gdańsk",
+     "location": "",
+     "start": "2022-06",
+     "end": "2024-06",
+     "bullets": [
+      "Advised 60+ customers a day and resolved complaints and returns"
+     ]
+    },
+    {
+     "id": "e2",
+     "title": "Customer Support Intern",
+     "company": "LiveChat",
+     "location": "",
+     "start": "2024-07",
+     "end": "2024-12",
+     "bullets": [
+      "Answered customer tickets and logged follow-ups in HubSpot"
+     ]
+    }
+   ],
+   "education": [
+    {
+     "id": "ed1",
+     "degree": "BA International Business",
+     "school": "University of Gdańsk",
+     "start": "2021-10",
+     "end": "2024-07",
+     "note": ""
+    }
+   ],
+   "projects": [],
+   "skills": [
+    "HubSpot",
+    "Customer support",
+    "Complaint handling"
+   ],
+   "languages": "Polish (native), English (C1)"
+  },
+  "expect": [
+   {
+    "find": [
+     "customer-facing"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "crm"
+    ],
+    "ok": [
+     "demonstrated"
+    ]
+   },
+   {
+    "find": [
+     "communication"
+    ],
+    "ok": [
+     "unscored"
+    ]
+   },
+   {
+    "find": [
+     "german"
+    ],
+    "ok": [
+     "not_shown"
+    ]
+   },
+   {
+    "find": [
+     "based in poland"
+    ],
+    "ok": [
+     "eligibility",
+     "unscored"
+    ]
+   }
+  ],
+  "score": [
+   75,
+   100
+  ]
+ }
+]
