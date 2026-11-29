@@ -568,3 +568,62 @@ def test_a_role_dates_line_is_citable_evidence_for_a_years_requirement():
                     explanation='You list Git.', evidence=[Citation(path='skills', quote='Git')]),
     ]), cv, job)
     assert result['score'] == 100 and result['diagnostics']['citations_dropped'] == 0
+
+
+# --- common sense and eligibility (MATCH_PROMPT_VERSION exp-3) ------------------------------------------------
+
+ELIG_JOB = ('Requirements\n- Active student status at a Polish university\n- You live in Wrocław or nearby\n'
+            '- Must be based in Poland\n- Ability to work shifts, including nights\n'
+            '- Experience with Git, including branches and pull requests\n- Studying Computer Science\n'
+            '- Experience with SQL\n')
+
+
+def _elig_analysis(*extra, excluded=()):
+    reqs = [R('g', 'Experience with Git, including branches and pull requests', 'required', 'demonstrated',
+              source_quote='Experience with Git, including branches and pull requests',
+              evidence=[Citation(path='skills', quote='SQL')]),
+            R('s', 'Experience with SQL', 'required', 'demonstrated', source_quote='Experience with SQL',
+              evidence=[Citation(path='skills', quote='SQL')]),
+            R('cs', 'Studying Computer Science', 'required', 'demonstrated', source_quote='Studying Computer Science',
+              evidence=[Citation(path='education.edu-1.degree', quote='BSc Computer Science')]), *extra]
+    return MatchAnalysis(enough_info=True, requirements=reqs, excluded=list(excluded))
+
+
+@pytest.mark.parametrize('text', ['Active student status at a Polish university', 'You live in Wrocław or nearby',
+                                  'Must be based in Poland'])
+def test_conditions_on_who_may_apply_are_reported_as_checks_and_never_lower_the_score(text):
+    base = evaluate(_elig_analysis(), CV, ELIG_JOB)
+    result = evaluate(_elig_analysis(R('e', text, 'required', 'not_shown', source_quote=text)), CV, ELIG_JOB)
+    assert result['score'] == base['score'] == 100
+    assert [c['requirement'] for c in result['eligibilityChecks']] == [text]
+    assert all(r['id'] != 'e' for r in result['requirements'])
+
+
+def test_field_and_year_of_study_stay_scored_qualifications():
+    result = evaluate(_elig_analysis(), CV, ELIG_JOB)
+    assert result['eligibilityChecks'] == [] and any(r['id'] == 'cs' for r in result['requirements'])
+
+
+def test_shift_work_is_a_working_condition_even_when_phrased_as_an_ability():
+    text = 'Ability to work shifts, including nights'
+    result = evaluate(_elig_analysis(R('w', text, 'required', 'not_shown', source_quote=text)), CV, ELIG_JOB)
+    assert result['score'] == 100 and result['rejected'][0]['reason'] == 'working_condition'
+
+
+def test_an_item_the_model_excluded_is_never_also_scored():
+    text = 'Studying Computer Science'
+    analysis = _elig_analysis(excluded=[ExcludedItem(text='Studying Computer Science.', reason='other')])
+    result = evaluate(analysis, CV, ELIG_JOB)
+    assert all(r['requirement'] != text for r in result['requirements'])
+    # a short excluded phrase never knocks out a longer qualification that merely contains it
+    analysis = _elig_analysis(excluded=[ExcludedItem(text='SQL', reason='other'),
+                                        ExcludedItem(text='Experience', reason='other')])
+    assert len(evaluate(analysis, CV, ELIG_JOB)['requirements']) == 3
+
+
+def test_prompt_asks_for_recruiter_common_sense_without_dropping_the_level_rules():
+    for phrase in ('COMMON SENSE', 'Git covers commits, branches, pull/merge', 'A requirement for a CATEGORY',
+                   'Partial is for a REAL gap', 'never partial just because the CV lists it',
+                   'Conditions on WHO may apply', 'must NOT also appear in requirements',
+                   'a listed skill is not advanced proficiency or years of experience'):
+        assert phrase in SYSTEM_PROMPT, phrase

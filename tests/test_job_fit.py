@@ -208,3 +208,17 @@ def test_postings_stored_before_alternatives_still_score():
     f = fit({'required': ['Python', 'SQL', 'Docker'], 'optional': [], 'languages': []},
             {'skills': {'Python'}, 'languages': set()})
     assert f['score'] == 33 and f['label'] == 'Low skill overlap'
+
+
+def test_non_tech_fields_get_a_meaningful_overlap():
+    from app.jobs.skills import cv_skills, find_skills, fit, job_skills
+    nurse_job = job_skills('Registered Nurse', 'Requirements:\n- Valid licence to practise as a nurse\n'
+                           '- BLS or ACLS certification\n- Knowledge of electronic medical documentation')
+    nurse_cv = cv_skills({'skills': ['Basic Life Support (BLS) certified', 'Electronic medical records'],
+                          'education': [{'note': 'Licence to practise as a nurse (Prawo wykonywania zawodu)'}]})
+    assert fit(nurse_job, nurse_cv)['label'] == 'High skill overlap'
+    # a specific product shows the category the ad asks for
+    crm = cv_skills({'skills': ['HubSpot']})['skills']
+    assert {'HubSpot', 'CRM'} <= crm
+    # common words stay out
+    assert find_skills('Delta Lake, a security audit and a lex of things') == set()

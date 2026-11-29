@@ -1,7 +1,10 @@
 """Bound request parsing and PDF work for the CV endpoints."""
 
 import asyncio
+import hashlib
+import json
 import logging
+from collections import OrderedDict
 from collections.abc import Callable
 from typing import Any
 
@@ -15,6 +18,23 @@ from app.request_limits import BoundedPayloadRoute
 
 _log = logging.getLogger(__name__)
 _pdf_slots = CapacityLimiter(2)
+
+# Recently rendered PDFs, keyed by a hash of exactly what was rendered. Rendering is a pure function of its
+# inputs, so the same CV opened again (My CVs, reloading the builder) is served instantly instead of re-running
+# WeasyPrint, which takes over a second on a small server. ~20 KB per PDF, so this stays around a few MB.
+_PDF_CACHE: OrderedDict[str, bytes] = OrderedDict()
+_PDF_CACHE_SIZE = 128
+
+
+def _cache_key(renderer: Callable[..., bytes], args: tuple) -> str | None:
+    def plain(value: Any) -> Any:
+        return value.model_dump(mode='json') if hasattr(value, 'model_dump') else value
+    try:
+        payload = json.dumps([renderer.__module__, renderer.__qualname__, [plain(a) for a in args]],
+                             sort_keys=True, default=str, ensure_ascii=False)
+    except (TypeError, ValueError):
+        return None
+    return hashlib.sha256(payload.encode('utf-8')).hexdigest()
 
 
 class CvPayloadRoute(BoundedPayloadRoute):
@@ -33,6 +53,10 @@ def checked_saved_content(raw: dict) -> dict:
 
 async def render_pdf(renderer: Callable[..., bytes], *args: Any) -> bytes:
     """Admit at most two active renders per process and keep the slot until work finishes."""
+    key = _cache_key(renderer, args)
+    if key is not None and (cached := _PDF_CACHE.get(key)) is not None:
+        _PDF_CACHE.move_to_end(key)
+        return cached
     borrower = object()
     try:
         _pdf_slots.acquire_on_behalf_of_nowait(borrower)
@@ -43,7 +67,13 @@ async def render_pdf(renderer: Callable[..., bytes], *args: Any) -> bytes:
 
     async def work() -> bytes:
         try:
-            return await run_in_threadpool(renderer, *args)
+            pdf = await run_in_threadpool(renderer, *args)
+            if key is not None:
+                _PDF_CACHE[key] = pdf
+                _PDF_CACHE.move_to_end(key)
+                while len(_PDF_CACHE) > _PDF_CACHE_SIZE:
+                    _PDF_CACHE.popitem(last=False)
+            return pdf
         except CvWorkloadError as error:
             raise HTTPException(422, str(error)) from None
         except Exception:

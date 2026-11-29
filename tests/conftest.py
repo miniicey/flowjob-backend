@@ -75,3 +75,12 @@ def client(_running_client):
 
     http.portal.call(clear)
     return http
+
+
+@pytest.fixture(autouse=True)
+def _fresh_pdf_cache():
+    """Each test renders its own PDFs: the in-process cache of rendered PDFs never carries over."""
+    from app.cv import http as cv_http
+    cv_http._PDF_CACHE.clear()
+    yield
+    cv_http._PDF_CACHE.clear()
