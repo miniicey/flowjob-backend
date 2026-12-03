@@ -245,11 +245,17 @@ async def _approve_status(review: GmailReview, edits: dict[str, Any]) -> dict[st
 async def _ensure_status_event(review: GmailReview, status_from: str | None, status_to: str) -> None:
     """The approved-status history entry, written at most once per review (marker ``review:<id>``)."""
     marker = f'review:{review.id}'
-    if not await ApplicationEvent.find_one(ApplicationEvent.user_id == review.user_id,
-                                           ApplicationEvent.item_key == marker).exists():
-        await ApplicationEvent(user_id=review.user_id, application_id=review.application_id, source='gmail_approved',
-                               event_type='status_change', occurred_at=review.internal_at, status_from=status_from,
-                               status_to=status_to, item_key=marker).insert()
+    if await ApplicationEvent.find_one(ApplicationEvent.user_id == review.user_id,
+                                       ApplicationEvent.item_key == marker).exists():
+        return
+    # The entry reuses the review's id, so two concurrent approvals cannot both insert it: the second one hits the
+    # _id unique index instead of slipping past the existence check above.
+    try:
+        await ApplicationEvent(id=review.id, user_id=review.user_id, application_id=review.application_id,
+                               source='gmail_approved', event_type='status_change', occurred_at=review.internal_at,
+                               status_from=status_from, status_to=status_to, item_key=marker).insert()
+    except DuplicateKeyError:
+        pass
 
 
 def user_datetime(value: Any) -> datetime:
