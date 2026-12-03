@@ -166,3 +166,21 @@ class SchedulerLease(Document):
 
     class Settings:
         name = 'scheduler_leases'
+
+
+class GmailAccessRequest(Document):
+    """A user's request to be allowed to connect Gmail while the Google app is limited to listed test users.
+    One per user. An administrator approves it by adding ``email`` as a Google test user and setting
+    ``status`` to ``approved`` (or by adding the account to GMAIL_ACCESS_ALLOWLIST)."""
+
+    user_id: PydanticObjectId
+    account_email: str
+    email: str  # the Gmail address the user wants to connect
+    note: str | None = None
+    status: str = 'pending'  # pending | approved
+    requested_at: datetime = Field(default_factory=_now)
+    notified_at: datetime | None = None
+
+    class Settings:
+        name = 'gmail_access_requests'
+        indexes = [pymongo.IndexModel([('user_id', pymongo.ASCENDING)], unique=True)]
