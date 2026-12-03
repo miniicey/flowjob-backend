@@ -501,7 +501,10 @@ def test_the_worker_runs_without_the_resource_module(tmp_path):
     worker.write_text(extract._WORKER.read_text())
     env = {**extract._worker_env(), 'PYTHONPATH': str(tmp_path)}
     # -I would ignore PYTHONPATH, so run with -S -E off: put the blocker first on sys.path instead.
-    code = (f'import sys; sys.path.insert(0, {str(tmp_path)!r}); sys.argv = ["worker.py", "10", "30000", "10", "1"]; '
+    # Some Python builds load `resource` at startup (GitHub's runner does), so drop it to make the blocker apply,
+    # and pass a realistic memory limit so the test cannot fail just because a limit did get applied.
+    code = (f'import sys; sys.modules.pop("resource", None); sys.path.insert(0, {str(tmp_path)!r}); '
+            f'sys.argv = ["worker.py", "10", "30000", "10", "2000000000"]; '
             f'exec(compile(open({str(worker)!r}).read(), "worker.py", "exec"))')
     result = extract.subprocess.run([sys.executable, '-c', code], input=pdf(), capture_output=True, env=env, timeout=30)
     assert result.returncode == 0, result.stderr.decode()[-500:]
