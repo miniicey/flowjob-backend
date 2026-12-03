@@ -29,7 +29,10 @@ GitHub checks (the test suite) pass on `main` (`autoDeployTrigger: checksPass`),
 ## Behaviour to know
 
 - The free Render plan sleeps after 15 minutes without traffic; the first request after that waits about a
-  minute (Vercel waits up to 120 s). A paid instance avoids this.
+  minute (Vercel waits up to 120 s, the frontend up to 75 s and shows a "waking up" note). To keep it awake, set
+  the repository variable `KEEP_WARM_URL` to `https://<service>.onrender.com/health`: the `Keep backend awake`
+  workflow then pings it every 10 minutes (on a fork, enable Actions first). A paid instance avoids this and also
+  renders PDFs several times faster (the free plan has a tenth of a CPU).
 - The backend runs Uvicorn with `--proxy-headers --forwarded-allow-ips='*'` so login and registration limits count
   per visitor. Vercel overwrites `X-Forwarded-For` with the real client address. Someone calling the Render
   address directly can set that header themselves, so these limits are a courtesy, not a security boundary there.

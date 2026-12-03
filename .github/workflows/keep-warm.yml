@@ -1,0 +1,23 @@
+# Keeps a free Render instance from sleeping, so the first visitor does not wait about a minute.
+# Runs only in a repository that sets the variable KEEP_WARM_URL (Settings > Secrets and variables >
+# Actions > Variables), e.g. https://flowjob-api.onrender.com/health. Elsewhere it does nothing.
+# A free Render instance gets 750 hours a month, enough for one service running all month.
+name: Keep backend awake
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: vars.KEEP_WARM_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping the health endpoint
+        env:
+          URL: ${{ vars.KEEP_WARM_URL }}
+        run: curl --fail --silent --show-error --max-time 120 --retry 2 "$URL"

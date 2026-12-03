@@ -12,15 +12,17 @@ The CODE handles only what is mechanically verifiable:
 1. Validate the structured response (Pydantic).
 2. Confirm every scored qualification quotes the JOB POST verbatim (case/whitespace folding only),
    so an invented requirement is rejected rather than scored.
-3. One small backstop: a qualification whose own wording is a work arrangement, schedule or
-   employment type is excluded from scoring (reported, not scored). This is a safety net behind the
-   prompt, not a classifier — professional skills that merely mention such words are left alone.
+3. Small backstops: a qualification whose own wording is a work arrangement, schedule or employment
+   type, or that the model itself listed as excluded, is not scored (reported). A condition on who may
+   apply (location, student/enrolment status, nationality, age, start date), recognised by its wording,
+   is reported as an eligibility check and never scored. These are safety nets behind the prompt, not
+   classifiers — professional skills that merely mention similar words are left alone.
 4. Resolve every CV citation to the one item it names and confirm the quote is verbatim there (a quote
    cited under the wrong FIELD of the right entry moves to that entry's single matching field, else is
    rejected; nothing ever moves between entries). A failed citation is dropped; a demonstrated/partial status with no surviving citation becomes
    not_shown.
-5. Compute the percentage deterministically: shares Required 60 / Standard 25 / Preferred 15,
-   redistributed over non-empty categories; credit 100/50/0; round half up; minimum two distinct
+5. Compute the percentage deterministically: must-haves (Required and Standard, 60:25 when both exist)
+   carry 85 and Preferred 15 (must-haves alone carry 100); credit 100/50/0; round half up; minimum two distinct
    qualifications; preferred-only posts scored with a note; mandatory-credential warnings reported
    separately and never changing the score.
 
@@ -41,7 +43,7 @@ from pydantic import BaseModel, Field
 
 from app.services.ai_lenient import LenientModel
 
-MATCH_PROMPT_VERSION = 'exp-2'
+MATCH_PROMPT_VERSION = 'exp-4'  # 3: common sense, eligibility unscored; 4: preferred capped at 15 %, Git rule
 
 SYSTEM_PROMPT = (
     'You are a careful, professional career assistant. You read a job post and the CV of the person who '
@@ -56,7 +58,12 @@ SYSTEM_PROMPT = (
     'evidence (passionate, motivated, attention to detail, team player, organised, proactive, able to follow '
     'guidelines, good communicator...). A LANGUAGE requirement (for example "English B2", "clear written '
     'English", "fluent Polish") IS a qualification: judge it against the CV\'s languages line. '
-    'List what you excluded, with a one-word reason.\n'
+    'List what you excluded, with a one-word reason. An item you exclude must NOT also appear in requirements.\n'
+    '- Conditions on WHO may apply (where the person lives or is based, current student or enrolment status, '
+    'nationality, age, an earliest start date) ARE listed as requirements, with their verbatim quote, so the '
+    'person sees them; the application reports them as checks before applying and does not score them. A '
+    'field of study, degree or year of study ("studying Computer Science", "4th-year law student") is an '
+    'ordinary qualification.\n'
     '- When the post has a requirements/qualifications section, score only from it; responsibilities '
     '("What You Will Do", quality measures, about-the-job text) are context, never extra requirements. '
     'Without such a section, extract only clearly stated candidate prerequisites — do not turn ordinary '
@@ -91,12 +98,28 @@ SYSTEM_PROMPT = (
     'about another. If no CV text genuinely bears on the requirement, cite nothing and use not_shown — '
     'never stretch a loosely related quote to fit. Projects, coursework, internships, volunteering and '
     'employment all count when they are genuinely relevant.\n'
+    '- COMMON SENSE: read the CV the way an experienced recruiter in THAT field would (software, finance, '
+    'healthcare, marketing, engineering, law, logistics, teaching...). A skill, tool or certificate the CV '
+    'shows covers its standard, everyday parts, which nobody writes out: Git covers commits, branches, pull/merge '
+    'requests and merging; SQL covers queries, joins and aggregations; React covers components, hooks and state; '
+    'MS Office covers Word, Excel and PowerPoint at a general level; a nursing licence covers being allowed to '
+    'practise. A requirement for a CATEGORY is shown by any product in it: Illustrator, Photoshop or InDesign are '
+    'the Adobe suite; Greenhouse or Workday is an ATS; HubSpot or Salesforce is a CRM; SolidWorks is 3D CAD; '
+    'Manhattan WMS is a WMS; Meta Business Suite ad campaigns are Meta Ads experience. Equivalent wording counts '
+    '(native speaker meets C2; a licence named in Polish meets the same licence in English). Never mark a '
+    'requirement partial or not_shown only because the CV does not spell out a routine part of something it '
+    'clearly shows. Partial is for a REAL gap: the level asked is not reached, or a DISTINCT component has no '
+    'basis in the CV (for example "Java and Spring Boot" when only Java is shown).\n'
     '- LEVEL matters. "demonstrated" means the CV shows the requirement at the level the post asks. Use '
     '"partial" when the CV shows the skill but not the level: a tool used only in a personal or university '
     'project for a requirement asking for professional experience or strong/solid/advanced/deep knowledge; a '
     'skill that is only listed with nothing showing its use for such a requirement; teaching or school '
     'activities offered for a business requirement. A plain tool or knowledge requirement with no level ("Git", '
-    '"basic SQL", "Docker is a plus") is demonstrated by any real use or by the skills list.\n'
+    '"basic SQL", "Docker is a plus", "copywriting") is demonstrated by any real use or by the skills list: '
+    'never partial just because the CV lists it without describing its use. "Experience with X", "knowledge of X" '
+    'or "familiarity with X" WITHOUT a number of years, a seniority or a depth word (strong, solid, advanced, '
+    'deep, commercial, production) is such a plain requirement, and so is one that spells out X\'s routine parts: '
+    '"Experience with Git, including branches and pull requests" is DEMONSTRATED by a CV that lists Git or GitHub.\n'
     '- YEARS of experience: use the [..dates] lines and the [total_experience] line, which the application '
     'computed from the CV\'s own dates. Add up the roles that genuinely involve the skill. If that time meets the '
     'number asked, the requirement is demonstrated (cite the role\'s dates line); if it is clearly less (an '
@@ -284,11 +307,39 @@ _CONDITION = re.compile(
     r'(?:full|part)[- ]time|contract (?:role|position|basis)|temporary (?:role|position)|freelance|'
     r'(?:work(?:ing)?|flexible) (?:hours|schedule)|\w+[- ]day (?:work(?:ing)? )?week|weekend\w*|shift work|on[- ]call|'
     r'commut\w+|relocat\w+|willing(?:ness)? to travel|'
-    r'work (?:authori[sz]ation|permit|visa)|right to work|citizenship|visa sponsorship)\b', re.I)
+    r'work (?:authori[sz]ation|permit|visa)|right to work|citizenship|visa sponsorship|'
+    r'work(?:ing)? (?:in )?(?:night )?shifts|night shifts?|shifts?,? including nights|'
+    r'(?:work|be) (?:in|from|at) (?:the|our) office|\d days a week (?:in|at|from) the office)\b', re.I)
 
 
 def is_working_condition(requirement: Requirement) -> bool:
     return bool(_CONDITION.search(_fold(f'{requirement.requirement} {requirement.source_quote}')))
+
+
+# A condition on WHO may apply rather than on what the person can do: where they live, being an enrolled student
+# (at all, or at a given country's university), nationality, age, a start date. Reported as a check before applying,
+# never scored: a CV-based percentage cannot fairly say "60% fit" because someone lives in Berlin. Deliberately
+# narrow: a field of study or year of study ("studying Computer Science", "4th-year law student") is not matched.
+_ELIGIBILITY = re.compile(
+    r'\b(?:student status|status (?:of|as) an? (?:active )?student|active student|(?:currently )?enrolled|'
+    r'enrol(?:l)?ment|(?:polish|local|german|french|dutch|czech) universit\w*|'
+    r'(?:you )?(?:live|living|reside|residing) (?:in|near|within)|'
+    r'(?:^|must be |be |are |is |you are |you\'re )(?:based|located) (?:in|within)(?!-)|resident of|permanent residence|nationality|citizen of|eu citizen|'
+    r'(?:under|over|at least) \d{2} years old|aged? (?:under|over|between) \d{2}|'
+    r'(?:available|availability) to start|start (?:date|immediately)|earliest start)\b', re.I | re.M)
+
+
+def is_eligibility(requirement: Requirement) -> bool:
+    return bool(_ELIGIBILITY.search(_fold(f'{requirement.requirement} {requirement.source_quote}')))
+
+
+def _excluded_by_model(analysis: 'MatchAnalysis', requirement: Requirement) -> bool:
+    """The model listed this very text as excluded (not a qualification) but also scored it: never score it."""
+    texts = [_fold(e.text).strip(' .;,') for e in analysis.excluded]
+    own = [_fold(requirement.requirement).strip(' .;,'), _fold(requirement.source_quote).strip(' .;,')]
+    # The excluded text must cover the requirement's own wording (a short excluded phrase such as "Git" must
+    # never knock out a longer qualification that merely contains it).
+    return any(len(t) >= 8 and (t == o or o in t) for t in texts for o in own if o)
 
 
 _BULLET = re.compile(r'^\s*(?:[-*•–—·▪●]|\d{1,2}[.)])\s+')
@@ -353,6 +404,21 @@ def loosely_in_job(job_text: str, requirement: Requirement) -> bool:
 # --- deterministic scoring --------------------------------------------------------------------------
 
 SHARES = {'required': 60, 'standard': 25, 'preferred': 15}
+# Nice-to-haves never weigh more than this share of the score, whichever headings a post uses. Without it a post
+# whose must-haves all sat under a neutral heading ("Your profile:", read as standard) gave one missing "German is
+# a plus" 15 of 40 points, so a candidate meeting every real requirement scored 63.
+PREFERRED_SHARE = 15
+
+
+def _weighted(average: dict[str, Fraction]) -> tuple[Fraction, int]:
+    """Must-haves (required and standard, 60:25 when both exist) carry 85; preferred carries 15."""
+    musts = {c: SHARES[c] for c in ('required', 'standard') if c in average}
+    if not musts:
+        return (average['preferred'] * 100, 100) if 'preferred' in average else (Fraction(0), 0)
+    must = sum((average[c] * w for c, w in musts.items()), Fraction(0)) / sum(musts.values())
+    if 'preferred' not in average:
+        return must * 100, 100
+    return must * (100 - PREFERRED_SHARE) + average['preferred'] * PREFERRED_SHARE, 100
 CREDIT = {'demonstrated': Fraction(1), 'partial': Fraction(1, 2), 'not_shown': Fraction(0)}
 MIN_QUALIFICATIONS = 2
 NOT_SHOWN_TEXT = 'Not shown in your CV.'
@@ -389,6 +455,7 @@ def summarize(requirements: list[dict[str, Any]], scored: bool) -> str:
 def evaluate(analysis: MatchAnalysis, cv_content: dict[str, Any], job_text: str) -> dict[str, Any]:
     """Verify job quotes, apply the condition backstop, validate CV citations, compute the score. Pure."""
     requirements: list[dict[str, Any]] = []
+    eligibility: list[dict[str, Any]] = []  # conditions on who may apply: shown, never scored
     rejected: list[dict[str, str]] = []  # {id, requirement, reason, quote}: short claimed quote, never the job text
     diagnostics: dict[str, Any] = {'citations_dropped': 0, 'statuses_downgraded': 0, 'duplicate_ids': 0,
                                    'rejected_no_job_quote': 0, 'rejected_working_condition': 0,
@@ -408,7 +475,7 @@ def evaluate(analysis: MatchAnalysis, cv_content: dict[str, Any], job_text: str)
             rejected.append({'id': r.id, 'requirement': r.requirement, 'reason': 'quote_not_in_job',
                              'quote': r.source_quote[:240]})  # the model's claimed quote, so a rejection is explainable
             continue
-        if is_working_condition(r):
+        if is_working_condition(r) or _excluded_by_model(analysis, r):
             diagnostics['rejected_working_condition'] += 1
             rejected.append({'id': r.id, 'requirement': r.requirement, 'reason': 'working_condition',
                              'quote': r.source_quote[:240]})
@@ -429,24 +496,24 @@ def evaluate(analysis: MatchAnalysis, cv_content: dict[str, Any], job_text: str)
             # A claim with no verifiable citation earns nothing — and the claim's prose is not repeated.
             status, explanation = 'not_shown', NOT_SHOWN_TEXT
             diagnostics['statuses_downgraded'] += 1
-        requirements.append({
+        (eligibility if is_eligibility(r) else requirements).append({
             'id': r.id, 'requirement': r.requirement, 'category': r.category, 'status': status,
             'evidence': [c.model_dump() for c in (kept if status != 'not_shown' else [])],
             'explanation': explanation if status != 'not_shown' else NOT_SHOWN_TEXT,
             'mandatoryCredential': r.mandatory_credential,
         })
 
-    numerator, denominator = Fraction(0), 0
     non_empty: list[str] = []
     counts: dict[str, dict[str, int]] = {}
-    for category, share in SHARES.items():
+    average: dict[str, Fraction] = {}
+    for category in SHARES:
         members = [r for r in requirements if r['category'] == category]
         counts[category] = {s: sum(1 for r in members if r['status'] == s) for s in CREDIT}
         counts[category]['count'] = len(members)
         if members:
             non_empty.append(category)
-            numerator += share * sum((CREDIT[r['status']] for r in members), Fraction(0)) / len(members)
-            denominator += share
+            average[category] = sum((CREDIT[r['status']] for r in members), Fraction(0)) / len(members)
+    numerator, denominator = _weighted(average)
 
     score: int | None = None
     reason: str | None = None
@@ -473,6 +540,7 @@ def evaluate(analysis: MatchAnalysis, cv_content: dict[str, Any], job_text: str)
         'overallAssessment': summarize(requirements, score is not None),
         'requirements': requirements,
         'qualificationCounts': counts,
+        'eligibilityChecks': eligibility,  # location, student status...: reported before applying, never scored
         'eligibilityWarnings': warnings,  # informational; they never change the score
         'excluded': [e.model_dump() for e in analysis.excluded],
         'rejected': rejected,  # proposals the backend refused to score
@@ -518,7 +586,8 @@ def _score_explanation(result: dict[str, Any]) -> str:
             f'({counts["required"]["count"]} required, {counts["standard"]["count"]} standard, '
             f'{counts["preferred"]["count"]} preferred). A qualification shown in your CV earns full credit, one '
             'partly shown earns half, and one not shown earns none. Working conditions and responsibilities are '
-            'not scored.')
+            'not scored, and neither are conditions on who may apply (such as location or student status), which '
+            'are listed separately.')
     if result['scoreNote'] == 'preferred_only':
         text += ' This post lists only preferred qualifications, so the score reflects those alone.'
     return text

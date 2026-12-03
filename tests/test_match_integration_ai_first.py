@@ -23,7 +23,7 @@ def test_an_invented_requirement_is_rejected_at_the_api(client, monkeypatch):
     fake(monkeypatch, base)
     h = signup(client)
     m = post(client, h, make_cv(client, h)).json()
-    assert m['score'] == 80  # the invented requirement changed nothing
+    assert m['score'] == 85  # the invented requirement changed nothing
     assert m['rejected'] == [{'id': 'inv', 'requirement': 'Kubernetes', 'reason': 'quote_not_in_job',
                               'quote': 'Experience with Kubernetes clusters'}]
     assert all(x['requirement'] != 'Kubernetes' for x in m['missing'])
@@ -37,7 +37,7 @@ def test_a_working_condition_never_reaches_the_score_at_the_api(client, monkeypa
     fake(monkeypatch, base)
     h = signup(client)
     m = post(client, h, make_cv(client, h), job).json()
-    assert m['score'] == 80 and m['rejected'][0]['reason'] == 'working_condition'
+    assert m['score'] == 85 and m['rejected'][0]['reason'] == 'working_condition'
 
 
 def test_a_false_citation_earns_nothing_at_the_api(client, monkeypatch):
@@ -49,7 +49,7 @@ def test_a_false_citation_earns_nothing_at_the_api(client, monkeypatch):
     fake(monkeypatch, lying)
     h = signup(client)
     m = post(client, h, make_cv(client, h)).json()
-    assert m['score'] == 40  # only Python survives: required 1/2 -> 100*(60*0.5)/75
+    assert m['score'] == 43  # only Python survives: required 1/2 -> 85*0.5 + 15*0 = 42.5, rounds half up
     assert sorted(x['requirement'] for x in m['missing']) == ['Docker', 'MongoDB']
     assert all(x['evidence'] == 'Not shown in your CV.' for x in m['missing'])
 

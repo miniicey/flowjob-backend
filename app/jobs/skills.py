@@ -12,7 +12,7 @@ import re
 from typing import Any
 
 # Bump when the dictionary or rules change, so stored job skills are recalculated.
-SKILLS_VERSION = 4  # 4: skills joined by "or" are stored as alternatives
+SKILLS_VERSION = 5  # 5: skills for non-tech fields (healthcare, finance, HR, marketing, logistics, law, teaching)
 
 # (display name, regex). Matching is case-insensitive unless the name is in CASE_SENSITIVE.
 _SKILLS: list[tuple[str, str]] = [
@@ -81,8 +81,47 @@ _SKILLS: list[tuple[str, str]] = [
     ('Embedded systems', r'embedded( systems| software)'), ('Arduino', r'arduino'), ('Raspberry Pi', r'raspberry pi'),
     ('FPGA', r'fpga'), ('VHDL', r'vhdl'), ('Verilog', r'verilog'), ('ROS', r'ROS2?'),
     ('Cybersecurity', r'cyber\s?security|penetration testing|siem|soc analyst'),
+    ('GD&T', r'gd&t|gd and t'), ('FEA', r'fea|finite element (analysis|method)'), ('ANSYS', r'ansys'),
+    ('Technical drawing', r'technical drawings?|rysun\w* techniczn\w*'), ('CNC machining', r'cnc( machining)?'),
+    ('Inventor', r'autodesk inventor'),
+    # Marketing and content
+    ('Social media marketing', r'social media( marketing| management| content| channels| accounts)?'),
+    ('Meta Ads', r'meta ads( manager)?|facebook ads|meta business suite'), ('Google Ads', r'google ads|adwords'),
+    ('Canva', r'canva'), ('Copywriting', r'copywriting'), ('Content marketing', r'content (marketing|creation)'),
+    ('Email marketing', r'email marketing|mailchimp'), ('Influencer marketing', r'influencer (marketing|campaigns?)'),
+    ('Adobe Creative Suite', r'adobe (creative (suite|cloud)|suite)'), ('InDesign', r'indesign'),
+    ('Print production', r'print[- ]ready|prepress|print production|dtp|files for print'), ('Typography', r'typography'),
+    # Finance and accounting
+    ('IFRS', r'ifrs|msr'), ('Polish accounting standards', r'polish accounting (standards|act)|ustaw\w* o rachunkowości'),
+    ('ACCA', r'acca'), ('CIMA', r'cima'), ('Audit', r'(financial|external|statutory) audit|audit (experience|intern\w*)'),
+    ('Bookkeeping', r'bookkeeping|księgowani\w*'), ('Reconciliations', r'reconciliations?'),
+    ('Accounts payable/receivable', r'accounts (payable|receivable)'), ('Financial reporting', r'financial reporting'),
+    ('MS Office', r'ms office|microsoft office|microsoft 365|pakiet\w* (ms )?office'),
+    # HR and recruitment
+    ('Recruitment', r'recruitment|recruiting|rekrutac\w*'), ('ATS', r'ATS|applicant tracking( system)?'),
+    ('Labour law', r'labou?r law|prawo pracy|prawa pracy|kodeks\w* pracy'), ('Onboarding', r'onboarding'),
+    ('Payroll', r'payroll|kadry i płace'), ('Candidate sourcing', r'candidate sourcing|sourcing (candidates|talent)'),
+    # Healthcare
+    ('Nursing licence', r'licen[cs]e to practi[cs]e( as a nurse)?|prawo wykonywania zawodu|pwz'),
+    ('BLS/ACLS', r'BLS|ACLS|basic life support|advanced (cardiac )?life support'),
+    ('Patient care', r'patient care|opiek\w* nad pacjent\w*'), ('IV therapy', r'iv therapy|intravenous'),
+    ('Wound care', r'wound care'),
+    ('Medical documentation', r'medical (documentation|records?)|dokumentacj\w* medyczn\w*|electronic (medical|health) records?|ehr|emr'),
+    # Logistics
+    ('WMS', r'WMS|warehouse management systems?'), ('ERP', r'ERP'),
+    ('Forklift licence', r'forklift|wózk\w* widłow\w*|UDT'), ('Inventory management', r'inventory (management|control)|stock control|cycle counts?'),
+    ('Supply chain', r'supply chain'), ('Driving licence', r'driving licen[cs]e|driver.s licen[cs]e|prawo jazdy'),
+    # Education
+    ('CELTA/TEFL', r'celta|tefl|tesol'), ('Lesson planning', r'lesson planning'),
+    ('Classroom management', r'classroom management'), ('Exam preparation', r'exam preparation|cambridge (b2 first|c1 advanced|exams?)'),
+    # Law
+    ('Legal research', r'legal research'), ('Contract drafting', r'contract drafting|draft(ing)? (contracts|agreements)'),
+    ('Legal databases', r'LEX|Legalis'), ('Legal English', r'legal english|toles'),
+    # Customer support tools
+    ('HubSpot', r'hubspot'), ('Zendesk', r'zendesk'),
 ]
-CASE_SENSITIVE = {'C', 'Go', 'R', 'React', 'iOS', 'Node.js', 'Maya', 'Unity', 'SAP', 'ROS', 'REST APIs', 'UX design'}
+CASE_SENSITIVE = {'C', 'Go', 'R', 'React', 'iOS', 'Node.js', 'Maya', 'Unity', 'SAP', 'ROS', 'REST APIs', 'UX design',
+                  'ATS', 'BLS/ACLS', 'WMS', 'ERP', 'Legal databases'}
 
 _LANGUAGES: list[tuple[str, str]] = [
     ('English', r'english|angielsk\w*'), ('German', r'german|niemieck\w*|deutsch'), ('French', r'french|francusk\w*'),
@@ -241,7 +280,21 @@ def cv_text(content: dict[str, Any]) -> str:
 
 def cv_skills(content: dict[str, Any]) -> dict[str, set[str]]:
     languages = {name for name, pattern in LANGUAGE_PATTERNS if pattern.search(content.get('languages') or '')}
-    return {'skills': find_skills(cv_text(content)), 'languages': languages}
+    return {'skills': _with_categories(find_skills(cv_text(content))), 'languages': languages}
+
+
+# A CV naming a specific product shows the category an ad asks for ("a CRM", "Adobe Creative Suite").
+_CATEGORY_OF = {
+    'CRM': {'HubSpot', 'Salesforce', 'Zendesk'},
+    'Adobe Creative Suite': {'Photoshop', 'Illustrator', 'InDesign'},
+    'FEA': {'ANSYS'},
+    'MS Office': {'Excel', 'PowerPoint'},
+    'Social media marketing': {'Meta Ads'},
+}
+
+
+def _with_categories(skills: set[str]) -> set[str]:
+    return skills | {category for category, members in _CATEGORY_OF.items() if members & skills}
 
 
 MIN_SKILLS = 3  # with fewer known skills in the ad, a score would mean nothing
