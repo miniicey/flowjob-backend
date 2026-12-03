@@ -9,12 +9,12 @@ from urllib.parse import urlencode
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 from app.auth.dependencies import get_current_user
 from app.config import settings
 from app.applications.router import owned, present_full
-from app.gmail import crypto, oauth, reviews, sync
+from app.gmail import access, crypto, oauth, reviews, sync
 from app.gmail.connection import as_utc, connection_for, disconnect, now
 from app.gmail.models import GmailConnection, GmailMessage, GmailReview
 from app.integration.router import secure_cookie
@@ -61,7 +61,7 @@ async def gmail_status(user: User) -> dict[str, Any]:
     pending = await GmailReview.find(GmailReview.user_id == user.id, GmailReview.state == 'pending').count()
     base: dict[str, Any] = {'available': gmail_ready(), 'pendingReviewCount': pending}
     if conn is None:
-        return {**base, 'connection': {'state': 'not_connected'}, 'sync': None}
+        return {**base, 'connection': {'state': 'not_connected'}, 'sync': None, 'access': await access.access_for(user)}
 
     counts = {s: 0 for s in ('discovered', 'processing', 'analyzed', 'failed', 'processed')}
     async for row in await GmailMessage.get_pymongo_collection().aggregate([
@@ -123,6 +123,8 @@ async def oauth_start(data: OAuthStartInput, user: CurrentUser, request: Request
         raise HTTPException(503, 'Gmail is not configured on this server.')
     if crypto.key_problem():
         raise HTTPException(503, 'Gmail is misconfigured on this server.')
+    if data.mode == 'connect' and not (await access.access_for(user))['approved']:
+        raise HTTPException(403, 'Gmail access is not enabled for your account yet. Request access first.')
     try:
         result = await oauth.start(user, data.mode, data.timezone)
     except oauth.OAuthFailure as failure:
@@ -137,6 +139,21 @@ async def oauth_start(data: OAuthStartInput, user: CurrentUser, request: Request
         httponly=True, secure=secure_cookie(request), samesite='lax',
     )
     return {'authorizationUrl': result.url}
+
+
+class AccessRequestInput(BaseModel):
+    email: EmailStr
+    note: str | None = Field(default=None, max_length=300)
+
+
+@router.post('/gmail/access-request')
+async def request_gmail_access(data: AccessRequestInput, user: CurrentUser):
+    """Ask to be allowed to connect Gmail (the Google app only accepts listed test users while in testing)."""
+    if not gmail_ready():
+        raise HTTPException(503, 'Gmail is not available on this server.')
+    note = (data.note or '').strip() or None
+    await access.request_access(user, str(data.email).strip().lower(), note)
+    return await gmail_status(user)
 
 
 def _frontend(params: dict[str, str]) -> str:

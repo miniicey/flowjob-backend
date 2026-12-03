@@ -84,6 +84,22 @@ class Settings(BaseSettings):
     gmail_global_daily_quota: int = 2000  # separate from ai_global_daily_quota (Match/Tailor)
     gmail_max_output_tokens: int = 2000
     gmail_timeout_seconds: float = 60.0
+    # While the Google app is in testing mode, only its listed test users can connect Gmail. Comma-separated
+    # FlowJob account emails that may connect right away. Empty means everyone may (local development, tests).
+    # Everyone else sees "Request Gmail access"; approve a request by adding the address as a Google test user
+    # and then either adding it here or setting the request's status to "approved" in the database.
+    gmail_access_allowlist: str = ""
+    # Where new access requests are emailed. Needs the smtp_* settings; requests are stored either way.
+    gmail_access_notify_to: str = "whytechpolska@gmail.com"
+    smtp_host: str | None = None
+    smtp_port: int = 587  # STARTTLS
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str | None = None  # defaults to smtp_user
+
+    @property
+    def gmail_allowlist(self) -> frozenset[str]:
+        return frozenset(e.strip().lower() for e in self.gmail_access_allowlist.split(',') if e.strip())
 
     @property
     def gmail_configured(self) -> bool:
